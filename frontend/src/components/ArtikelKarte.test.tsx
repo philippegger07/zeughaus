@@ -1,16 +1,23 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import type { Artikel } from '../types';
+import type { Artikel, Kategorie } from '../types';
 import { ArtikelKarte } from './ArtikelKarte';
 
 const zeitraum = { von: '2027-01-15', bis: '2027-01-17' };
+const kategorie: Kategorie = {
+  id: 1,
+  name: 'Saisonabo Kinderski',
+  beschreibung: 'Für Kinder',
+  preisFranken: 29,
+  preisEinheit: 'pro Monat',
+};
 
 function artikel(verfuegbar: number): Artikel {
   return {
     id: 3,
     kategorieId: 1,
-    kategorie: 'Saisonabo Kinderski',
+    kategorie: kategorie.name,
     name: 'Kinderski',
     groesse: '120 cm',
     anzahl: 5,
@@ -22,33 +29,41 @@ function artikel(verfuegbar: number): Artikel {
 function zeige(a: Artikel) {
   render(
     <MemoryRouter>
-      <ArtikelKarte artikel={a} zeitraum={zeitraum} />
+      <ArtikelKarte artikel={a} kategorie={kategorie} zeitraum={zeitraum} />
     </MemoryRouter>,
   );
 }
 
-// T5: Der Live-Bestand aus der API wird angezeigt und steuert den Reservieren-Knopf.
+// T5: Der Live-Bestand aus der API wird angezeigt und entscheidet, ob man reservieren kann.
 describe('ArtikelKarte', () => {
-  it('zeigt die freie Menge und verlinkt mit dem Zeitraum zur Reservation', () => {
+  it('zeigt Preis und freie Menge und verlinkt mit dem Zeitraum zur Reservation', () => {
     zeige(artikel(5));
 
-    expect(screen.getByText('noch 5 frei')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Reservieren' })).toHaveAttribute(
+    expect(screen.getByText('5 verfügbar')).toBeInTheDocument();
+    expect(screen.getByText('29 Fr.')).toBeInTheDocument();
+    expect(screen.getByText('/ Monat')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Kinderski 120 cm/ })).toHaveAttribute(
       'href',
       '/reservieren/3?von=2027-01-15&bis=2027-01-17',
     );
   });
 
-  it('deaktiviert das Reservieren, wenn nichts mehr frei ist', () => {
-    zeige(artikel(0));
+  it('warnt, wenn nur noch ein Stück frei ist', () => {
+    zeige(artikel(1));
 
-    expect(screen.getByText('Im Zeitraum ausgebucht')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reservieren' })).toBeDisabled();
+    expect(screen.getByText('Nur noch 1 frei')).toBeInTheDocument();
   });
 
-  it('zeigt das Werkstatt-Protokoll', () => {
+  it('lässt ausgebuchte Artikel nicht reservieren', () => {
+    zeige(artikel(0));
+
+    expect(screen.getByText('Ausgebucht')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('zeigt das Datum des letzten Werkstattchecks', () => {
     zeige(artikel(2));
 
-    expect(screen.getByText(/Geprüft am 28\.11\.2026 von Sandra K\./)).toBeInTheDocument();
+    expect(screen.getByText(/Geprüft 28\.11\.2026/)).toBeInTheDocument();
   });
 });

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { Fehlermeldung } from '../components/Fehlermeldung';
+import { Icon } from '../components/Icon';
 import { Ladeanzeige } from '../components/Ladeanzeige';
 import { useAnfrage } from '../hooks/useAnfrage';
 import { ABHOLFENSTER, type Abholfenster, type Reservation } from '../types';
@@ -25,7 +26,7 @@ export function ReservationSeite() {
   }
 
   async function stornieren() {
-    if (!window.confirm('Reservation wirklich stornieren?')) return;
+    if (!window.confirm('Reservation stornieren? Das Material wird sofort wieder freigegeben.')) return;
     await ausfuehren(async () => {
       await api.storniere(id);
       return api.reservation(id);
@@ -39,14 +40,23 @@ export function ReservationSeite() {
   const aktiv = reservation.status === 'RESERVIERT';
 
   return (
-    <section className="bereich bestaetigung">
-      <h1>{aktiv ? `Danke, ${reservation.vorname}! Ihr Material ist reserviert.` : 'Reservation storniert'}</h1>
-      <dl className="details">
+    <section className="bestaetigung">
+      {aktiv ? (
+        <p className="bestaetigung-status">
+          <Icon name="haken" /> Reserviert
+        </p>
+      ) : (
+        <p className="bestaetigung-status storniert">Storniert</p>
+      )}
+      <h1>{aktiv ? `${reservation.vorname}, Ihr Material liegt bereit.` : 'Diese Reservation ist storniert.'}</h1>
+      {aktiv && <p>Zeigen Sie bei der Abholung einfach Ihre Reservationsnummer.</p>}
+
+      <dl className="liste zusammenfassung">
         <dt>Reservationsnummer</dt>
         <dd className="nummer">ZH-{String(reservation.id).padStart(5, '0')}</dd>
         <dt>Artikel</dt>
         <dd>
-          {reservation.artikel} {reservation.groesse}
+          {reservation.artikel}, {reservation.groesse}
         </dd>
         <dt>Zeitraum</dt>
         <dd>
@@ -55,33 +65,41 @@ export function ReservationSeite() {
         <dt>Abholung</dt>
         <dd>{reservation.abholfensterBezeichnung}, Depot beim Bahnhof</dd>
         <dt>Bezahlung</dt>
-        <dd>bezahlt (simuliert)</dd>
+        <dd>Bezahlt (im Prototyp simuliert)</dd>
       </dl>
 
       {fehler && <Fehlermeldung text={fehler} />}
 
       {aktiv && (
-        <div className="aktionen">
-          <GroessenWechsel reservation={reservation} onWechsel={(artikelId) => ausfuehren(() => api.aendereReservation(id, { artikelId }))} />
-          <label>
-            Abholfenster ändern
-            <select
-              value={reservation.abholfenster}
-              onChange={(e) => ausfuehren(() => api.aendereReservation(id, { abholfenster: e.target.value as Abholfenster }))}
-            >
-              {(Object.keys(ABHOLFENSTER) as Abholfenster[]).map((fenster) => (
-                <option key={fenster} value={fenster}>
-                  {ABHOLFENSTER[fenster]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className="knopf knopf-sekundaer" onClick={stornieren}>
+        <div className="aendern">
+          <h2>Etwas ändern</h2>
+          <div className="aendern-felder">
+            <GroessenWechsel
+              reservation={reservation}
+              onWechsel={(artikelId) => ausfuehren(() => api.aendereReservation(id, { artikelId }))}
+            />
+            <label className="feld">
+              <span>Abholfenster</span>
+              <select
+                value={reservation.abholfenster}
+                onChange={(e) => ausfuehren(() => api.aendereReservation(id, { abholfenster: e.target.value as Abholfenster }))}
+              >
+                {(Object.keys(ABHOLFENSTER) as Abholfenster[]).map((fenster) => (
+                  <option key={fenster} value={fenster}>
+                    {ABHOLFENSTER[fenster]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <button type="button" className="knopf-text" onClick={stornieren}>
             Reservation stornieren
           </button>
         </div>
       )}
-      <Link to="/">← Weiteres Material mieten</Link>
+      <Link to="/" className="zurueck">
+        Weiteres Material mieten
+      </Link>
     </section>
   );
 }
@@ -91,7 +109,7 @@ interface WechselProps {
   onWechsel: (artikelId: number) => void;
 }
 
-/** Kind gewachsen? Alle freien Grössen desselben Artikels in derselben Kategorie zur Auswahl. */
+/** Kind gewachsen? Alle anderen Grössen desselben Artikels in derselben Kategorie zur Auswahl. */
 function GroessenWechsel({ reservation, onWechsel }: WechselProps) {
   const { von, bis } = reservation;
   const alternativen = useAnfrage(
@@ -105,15 +123,15 @@ function GroessenWechsel({ reservation, onWechsel }: WechselProps) {
   if (andereGroessen.length === 0) return null;
 
   return (
-    <label>
-      Grösse wechseln (gratis)
+    <label className="feld">
+      <span>Grösse wechseln, ohne Aufpreis</span>
       <select value="" onChange={(e) => onWechsel(Number(e.target.value))}>
         <option value="" disabled>
           Aktuell: {reservation.groesse}
         </option>
         {andereGroessen.map((a) => (
           <option key={a.id} value={a.id} disabled={a.verfuegbar === 0}>
-            {a.groesse} {a.verfuegbar === 0 ? '(ausgebucht)' : `(noch ${a.verfuegbar} frei)`}
+            {a.groesse} {a.verfuegbar === 0 ? '(ausgebucht)' : `(${a.verfuegbar} verfügbar)`}
           </option>
         ))}
       </select>

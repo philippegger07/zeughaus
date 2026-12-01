@@ -55,7 +55,7 @@ Das Frontend läuft auf http://localhost:5173, die API auf http://localhost:8080
 
 ## Testergebnisse
 
-Alle Tests laufen bei jedem Push automatisch in GitHub Actions (`.github/workflows`). Lokal ausgeführt am 01.12.2026: **39 von 39 Tests bestanden** (25 im Backend, 14 im Frontend).
+Alle Tests laufen bei jedem Push automatisch in GitHub Actions (`.github/workflows`). Lokal ausgeführt am 01.12.2026: **41 von 41 Tests bestanden** (25 im Backend, 16 im Frontend).
 
 | Test | Prüft | Ergebnis |
 |---|---|---|

@@ -2,8 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, ApiFehler } from '../api';
 import { Fehlermeldung } from '../components/Fehlermeldung';
+import { Icon } from '../components/Icon';
 import { Ladeanzeige } from '../components/Ladeanzeige';
 import { useAnfrage } from '../hooks/useAnfrage';
+import { preisEinheit } from '../preis';
 import { ABHOLFENSTER, type Abholfenster, type Zeitraum } from '../types';
 import { formatiereDatum, naechstesWochenende } from '../zeitraum';
 
@@ -16,6 +18,7 @@ export function Reservieren() {
     bis: suchparameter.get('bis') ?? vorschlag.bis,
   };
   const artikel = useAnfrage(() => api.einArtikel(artikelId, zeitraum), [artikelId, zeitraum.von, zeitraum.bis]);
+  const kategorien = useAnfrage(() => api.kategorien(), []);
 
   const navigate = useNavigate();
   const [vorname, setVorname] = useState('');
@@ -32,7 +35,7 @@ export function Reservieren() {
       const reservation = await api.reserviere({ artikelId, vorname, email, ...zeitraum, abholfenster });
       navigate(`/reservation/${reservation.id}`);
     } catch (e) {
-      setFehler(e instanceof ApiFehler ? e : new ApiFehler('Die Reservation ist fehlgeschlagen.', 0));
+      setFehler(e instanceof ApiFehler ? e : new ApiFehler('Die Reservation hat nicht geklappt. Bitte erneut versuchen.', 0));
       artikel.neuLaden();
     } finally {
       setSendet(false);
@@ -44,24 +47,29 @@ export function Reservieren() {
   if (!artikel.daten) return null;
 
   const a = artikel.daten;
+  const kategorie = kategorien.daten?.find((k) => k.id === a.kategorieId);
   const check = a.letzterWerkstattcheck;
+  const frei = a.verfuegbar > 0;
 
   return (
-    <div className="zweispaltig">
-      <section className="bereich">
-        <Link to="/">← Zurück zur Übersicht</Link>
+    <div className="detail">
+      <div className="detail-haupt">
+        <Link to="/" className="zurueck">
+          Zurück zur Übersicht
+        </Link>
+        <div className="detail-bild">
+          <Icon name="berg" groesse={64} />
+        </div>
+        <p className="ueberzeile">{a.kategorie}</p>
         <h1>
-          {a.name} {a.groesse}
+          {a.name} <span className="leise">{a.groesse}</span>
         </h1>
-        <p className={a.verfuegbar > 0 ? 'bestand' : 'bestand bestand-leer'}>
-          {a.verfuegbar > 0 ? `noch ${a.verfuegbar} frei` : 'Im Zeitraum ausgebucht'} vom {formatiereDatum(zeitraum.von)} bis{' '}
-          {formatiereDatum(zeitraum.bis)}
-        </p>
-        {check ? (
-          <div className="protokoll">
-            <h2>🔧 Werkstatt-Protokoll</h2>
-            <dl>
-              <dt>Geprüft am</dt>
+
+        <section className="abschnitt">
+          <h2>Werkstatt-Protokoll</h2>
+          {check ? (
+            <dl className="liste">
+              <dt>Zuletzt geprüft</dt>
               <dd>{formatiereDatum(check.datum)}</dd>
               <dt>Geprüft von</dt>
               <dd>{check.pruefer}</dd>
@@ -72,28 +80,52 @@ export function Reservieren() {
                 </>
               )}
             </dl>
-          </div>
-        ) : (
-          <p className="hinweis">Dieser Artikel wird vor der Abholung in unserer Werkstatt geprüft.</p>
-        )}
-      </section>
+          ) : (
+            <p>Wir prüfen diesen Artikel vor der Abholung und tragen das Ergebnis hier ein.</p>
+          )}
+        </section>
 
-      <form className="bereich formular" onSubmit={absenden}>
-        <h2>Reservieren</h2>
-        <label>
-          Vorname
-          <input value={vorname} onChange={(e) => setVorname(e.target.value)} required maxLength={50} />
-          {fehler?.felder.vorname && <span className="feldfehler">{fehler.felder.vorname}</span>}
-        </label>
-        <label>
-          E-Mail
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={120} />
-          {fehler?.felder.email && <span className="feldfehler">{fehler.felder.email}</span>}
-        </label>
-        <fieldset>
-          <legend>Abholfenster im Depot beim Bahnhof</legend>
+        <section className="abschnitt">
+          <h2>Inklusive</h2>
+          <ul className="inklusive">
+            <li>
+              <Icon name="schild" /> Kratzer und normale Abnutzung mitversichert
+            </li>
+            <li>
+              <Icon name="tausch" /> Grösse wechseln ohne Aufpreis
+            </li>
+            <li>
+              <Icon name="rueckgabe" /> Rückgabe bis Montag, 20 Uhr, ungereinigt
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <form className="buchung" onSubmit={absenden}>
+        {kategorie && (
+          <p className="preis preis-gross">
+            <strong>{kategorie.preisFranken} Fr.</strong> {preisEinheit(kategorie)}
+          </p>
+        )}
+
+        <div className="daten">
+          <div>
+            <span>Abholung</span>
+            {formatiereDatum(zeitraum.von)}
+          </div>
+          <div>
+            <span>Rückgabe</span>
+            {formatiereDatum(zeitraum.bis)}
+          </div>
+        </div>
+        <p className={frei ? 'status' : 'status status-leer'}>
+          {frei ? `${a.verfuegbar} verfügbar in diesem Zeitraum` : 'In diesem Zeitraum ausgebucht'}
+        </p>
+
+        <fieldset className="fenster">
+          <legend>Abholfenster im Depot</legend>
           {(Object.keys(ABHOLFENSTER) as Abholfenster[]).map((fenster) => (
-            <label key={fenster} className="auswahl">
+            <label key={fenster} className={abholfenster === fenster ? 'option gewaehlt' : 'option'}>
               <input
                 type="radio"
                 name="abholfenster"
@@ -105,12 +137,33 @@ export function Reservieren() {
             </label>
           ))}
         </fieldset>
-        <p className="garantie">✔ Abholgarantie: Ihr Material liegt im gewählten Fenster bereit.</p>
+
+        <label className="feld">
+          <span>Vorname</span>
+          <input value={vorname} onChange={(e) => setVorname(e.target.value)} required maxLength={50} autoComplete="given-name" />
+          {fehler?.felder.vorname && <small className="feldfehler">{fehler.felder.vorname}</small>}
+        </label>
+        <label className="feld">
+          <span>E-Mail</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            maxLength={120}
+            autoComplete="email"
+          />
+          {fehler?.felder.email && <small className="feldfehler">{fehler.felder.email}</small>}
+        </label>
+
         {fehler && <Fehlermeldung text={fehler.message} />}
-        <button type="submit" className="knopf" disabled={sendet || a.verfuegbar === 0}>
-          {sendet ? 'Wird reserviert …' : 'Verbindlich reservieren'}
+        <button type="submit" className="knopf knopf-voll" disabled={sendet || !frei}>
+          {sendet ? 'Wird reserviert …' : 'Reservieren'}
         </button>
-        <p className="klein">Die Bezahlung ist im Prototyp simuliert.</p>
+        <p className="kleingedruckt">
+          Bis zur Abholung kostenlos stornierbar. Wir legen Ihr Material im gewählten Fenster bereit. Die Bezahlung ist im
+          Prototyp simuliert.
+        </p>
       </form>
     </div>
   );
