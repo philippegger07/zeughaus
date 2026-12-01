@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: zeughaus-backend
+  # Lokal und in den Tests läuft H2 im PostgreSQL-Modus. Im Betrieb setzt das Hosting
+  # SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME und SPRING_DATASOURCE_PASSWORD.
+  datasource:
+    url: jdbc:h2:mem:zeughaus;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+zeughaus:
+  cors:
+    erlaubte-urspruenge: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
