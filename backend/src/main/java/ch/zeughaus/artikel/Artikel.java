@@ -25,6 +25,7 @@ public class Artikel {
     private String name;
     private String groesse;
     private int anzahl;
+    private String bildUrl;
 
     /** Wird bei jeder Reservation erhöht, damit gleichzeitige Buchungen sich gegenseitig erkennen. */
     @Version
@@ -33,15 +34,16 @@ public class Artikel {
     protected Artikel() {
     }
 
-    public Artikel(Kategorie kategorie, String name, String groesse, int anzahl) {
-        aendere(kategorie, name, groesse, anzahl);
+    public Artikel(Kategorie kategorie, String name, String groesse, int anzahl, String bildUrl) {
+        aendere(kategorie, name, groesse, anzahl, bildUrl);
     }
 
-    public void aendere(Kategorie kategorie, String name, String groesse, int anzahl) {
+    public void aendere(Kategorie kategorie, String name, String groesse, int anzahl, String bildUrl) {
         this.kategorie = kategorie;
         this.name = name;
         this.groesse = groesse;
         this.anzahl = anzahl;
+        this.bildUrl = bildUrl;
     }
 
     public Long getId() {
@@ -62,5 +64,9 @@ public class Artikel {
 
     public int getAnzahl() {
         return anzahl;
+    }
+
+    public String getBildUrl() {
+        return bildUrl;
     }
 }

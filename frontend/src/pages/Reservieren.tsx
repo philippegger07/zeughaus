@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, ApiFehler } from '../api';
+import { ArtikelBild } from '../components/ArtikelBild';
 import { Fehlermeldung } from '../components/Fehlermeldung';
 import { Icon } from '../components/Icon';
 import { Ladeanzeige } from '../components/Ladeanzeige';
@@ -57,9 +58,7 @@ export function Reservieren() {
         <Link to="/" className="zurueck">
           Zurück zur Übersicht
         </Link>
-        <div className="detail-bild">
-          <Icon name="berg" groesse={64} />
-        </div>
+        <ArtikelBild artikel={a} className="detail-bild" />
         <p className="ueberzeile">{a.kategorie}</p>
         <h1>
           {a.name} <span className="leise">{a.groesse}</span>

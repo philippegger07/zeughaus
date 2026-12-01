@@ -22,7 +22,7 @@ Die API-Adresse kommt aus `VITE_API_URL` (siehe `.env.example`).
 | `/` | Kategorien, Zeitraum wählen, Live-Bestand pro Grösse |
 | `/reservieren/:artikelId` | Werkstatt-Protokoll, Abholfenster, Reservation |
 | `/reservation/:id` | Bestätigung, Grösse wechseln, Abholfenster ändern, stornieren |
-| `/verwaltung` | Artikel anlegen, Bestand ändern, löschen |
+| `/verwaltung` | Artikel anlegen, Bestand und Bild ändern, löschen |
 
 Dauert eine Antwort länger als drei Sekunden, erklärt die Ladeanzeige, dass der Gratis-Server gerade startet (Risiko R4).
 

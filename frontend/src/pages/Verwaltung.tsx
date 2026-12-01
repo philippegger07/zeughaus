@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../api';
+import { ArtikelBild } from '../components/ArtikelBild';
 import { Fehlermeldung } from '../components/Fehlermeldung';
 import { Ladeanzeige } from '../components/Ladeanzeige';
 import { useAnfrage } from '../hooks/useAnfrage';
@@ -36,11 +37,13 @@ export function Verwaltung() {
       <table className="tabelle">
         <thead>
           <tr>
+            <th>Bild</th>
             <th>Kategorie</th>
             <th>Artikel</th>
             <th>Grösse</th>
             <th>Bestand</th>
             <th>Heute frei</th>
+            <th>Bild-URL</th>
             <th aria-label="Aktionen" />
           </tr>
         </thead>
@@ -49,9 +52,9 @@ export function Verwaltung() {
             <ArtikelZeile
               key={a.id}
               artikel={a}
-              onSpeichern={(anzahl) =>
+              onSpeichern={({ anzahl, bildUrl }) =>
                 ausfuehren(() =>
-                  api.aktualisiereArtikel(a.id, { kategorieId: a.kategorieId, name: a.name, groesse: a.groesse, anzahl }),
+                  api.aktualisiereArtikel(a.id, { kategorieId: a.kategorieId, name: a.name, groesse: a.groesse, anzahl, bildUrl }),
                 )
               }
               onLoeschen={() => {
@@ -67,16 +70,20 @@ export function Verwaltung() {
 
 interface ZeileProps {
   artikel: Artikel;
-  onSpeichern: (anzahl: number) => void;
+  onSpeichern: (aenderung: { anzahl: number; bildUrl: string }) => void;
   onLoeschen: () => void;
 }
 
 function ArtikelZeile({ artikel, onSpeichern, onLoeschen }: ZeileProps) {
   const [anzahl, setAnzahl] = useState(artikel.anzahl);
-  const geaendert = anzahl !== artikel.anzahl;
+  const [bildUrl, setBildUrl] = useState(artikel.bildUrl ?? '');
+  const geaendert = anzahl !== artikel.anzahl || bildUrl !== (artikel.bildUrl ?? '');
 
   return (
     <tr>
+      <td>
+        <ArtikelBild artikel={artikel} className="vorschau" />
+      </td>
       <td>{artikel.kategorie}</td>
       <td>{artikel.name}</td>
       <td>{artikel.groesse}</td>
@@ -90,8 +97,17 @@ function ArtikelZeile({ artikel, onSpeichern, onLoeschen }: ZeileProps) {
         />
       </td>
       <td>{artikel.verfuegbar}</td>
+      <td>
+        <input
+          className="url"
+          value={bildUrl}
+          placeholder="/bilder/… oder https://…"
+          aria-label={`Bild-URL ${artikel.name} ${artikel.groesse}`}
+          onChange={(e) => setBildUrl(e.target.value)}
+        />
+      </td>
       <td className="aktionen-zelle">
-        <button type="button" className="knopf klein" disabled={!geaendert} onClick={() => onSpeichern(anzahl)}>
+        <button type="button" className="knopf klein" disabled={!geaendert} onClick={() => onSpeichern({ anzahl, bildUrl })}>
           Speichern
         </button>
         <button type="button" className="knopf knopf-sekundaer klein" onClick={onLoeschen}>
@@ -108,7 +124,7 @@ interface NeuProps {
 }
 
 function NeuerArtikel({ kategorien, onErstellen }: NeuProps) {
-  const leer = { kategorieId: kategorien[0]?.id ?? 0, name: '', groesse: '', anzahl: 1 };
+  const leer = { kategorieId: kategorien[0]?.id ?? 0, name: '', groesse: '', anzahl: 1, bildUrl: '' };
   const [daten, setDaten] = useState<ArtikelAnfrage>(leer);
 
   function absenden(event: FormEvent) {
@@ -134,6 +150,11 @@ function NeuerArtikel({ kategorien, onErstellen }: NeuProps) {
         aria-label="Anzahl"
         value={daten.anzahl}
         onChange={(e) => setDaten({ ...daten, anzahl: Number(e.target.value) })}
+      />
+      <input
+        placeholder="Bild-URL (optional)"
+        value={daten.bildUrl}
+        onChange={(e) => setDaten({ ...daten, bildUrl: e.target.value })}
       />
       <button type="submit" className="knopf">
         Hinzufügen

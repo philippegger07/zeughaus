@@ -12,7 +12,7 @@ const kategorien: Kategorie[] = [
 ];
 
 function artikel(id: number, kategorieId: number, groesse: string, verfuegbar: number): Artikel {
-  return { id, kategorieId, kategorie: '', name: 'Ski', groesse, anzahl: 5, verfuegbar, letzterWerkstattcheck: null };
+  return { id, kategorieId, kategorie: '', name: 'Ski', groesse, anzahl: 5, verfuegbar, bildUrl: null, letzterWerkstattcheck: null };
 }
 
 function zeigeStartseite() {

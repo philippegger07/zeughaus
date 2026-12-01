@@ -68,7 +68,7 @@ public class ArtikelService {
     @Transactional
     public ArtikelAntwort erstelle(ArtikelAnfrage anfrage) {
         Artikel artikel = new Artikel(findeKategorie(anfrage.kategorieId()), anfrage.name().trim(),
-                anfrage.groesse().trim(), anfrage.anzahl());
+                anfrage.groesse().trim(), anfrage.anzahl(), bildUrl(anfrage));
         return zuAntwort(artikelRepository.save(artikel), heute());
     }
 
@@ -76,7 +76,7 @@ public class ArtikelService {
     public ArtikelAntwort aktualisiere(Long id, ArtikelAnfrage anfrage) {
         Artikel artikel = finde(id);
         artikel.aendere(findeKategorie(anfrage.kategorieId()), anfrage.name().trim(),
-                anfrage.groesse().trim(), anfrage.anzahl());
+                anfrage.groesse().trim(), anfrage.anzahl(), bildUrl(anfrage));
         return zuAntwort(artikel, heute());
     }
 
@@ -95,6 +95,10 @@ public class ArtikelService {
         Werkstattcheck check = new Werkstattcheck(finde(artikelId), anfrage.datum(), anfrage.pruefer().trim(),
                 anfrage.bemerkung());
         return WerkstattcheckAntwort.von(werkstattcheckRepository.save(check));
+    }
+
+    private static String bildUrl(ArtikelAnfrage anfrage) {
+        return anfrage.bildUrl() == null || anfrage.bildUrl().isBlank() ? null : anfrage.bildUrl().trim();
     }
 
     private Zeitraum zeitraumOderHeute(LocalDate von, LocalDate bis) {
@@ -119,6 +123,7 @@ public class ArtikelService {
                 .map(WerkstattcheckAntwort::von)
                 .orElse(null);
         return new ArtikelAntwort(artikel.getId(), artikel.getKategorie().getId(), artikel.getKategorie().getName(),
-                artikel.getName(), artikel.getGroesse(), artikel.getAnzahl(), verfuegbar(artikel, zeitraum), letzterCheck);
+                artikel.getName(), artikel.getGroesse(), artikel.getAnzahl(), verfuegbar(artikel, zeitraum),
+                artikel.getBildUrl(), letzterCheck);
     }
 }

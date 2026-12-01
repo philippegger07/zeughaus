@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { preisEinheit } from '../preis';
 import type { Artikel, Kategorie, Zeitraum } from '../types';
 import { formatiereDatum } from '../zeitraum';
-import { Icon } from './Icon';
+import { ArtikelBild } from './ArtikelBild';
 
 interface Props {
   artikel: Artikel;
@@ -17,9 +17,7 @@ export function ArtikelKarte({ artikel, kategorie, zeitraum }: Props) {
 
   const inhalt = (
     <>
-      <div className="karte-bild">
-        <Icon name="berg" groesse={40} />
-      </div>
+      <ArtikelBild artikel={artikel} className="karte-bild" />
       <div className="karte-inhalt">
         <h3>{artikel.name}</h3>
         <p className="karte-meta">

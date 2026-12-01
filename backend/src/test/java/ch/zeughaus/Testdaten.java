@@ -27,7 +27,7 @@ public class Testdaten {
     }
 
     public Artikel artikel(Kategorie kategorie, String groesse, int anzahl) {
-        return artikelRepository.save(new Artikel(kategorie, "Kinderski", groesse, anzahl));
+        return artikelRepository.save(new Artikel(kategorie, "Kinderski", groesse, anzahl, null));
     }
 
     public static String reservationJson(Long artikelId, LocalDate von, LocalDate bis) {

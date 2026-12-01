@@ -18,7 +18,7 @@ REST-API mit Spring Boot 3.5 (Java 21), Spring Data JPA und Flyway.
 | GET | `/api/kategorien` | alle Kategorien mit Preis |
 | GET | `/api/artikel?kategorieId=&von=&bis=` | Artikel mit freier Menge im Zeitraum |
 | GET | `/api/artikel/{id}?von=&bis=` | ein Artikel mit letztem Werkstattcheck |
-| POST, PUT, DELETE | `/api/artikel[/{id}]` | Verwaltung (CRUD) |
+| POST, PUT, DELETE | `/api/artikel[/{id}]` | Verwaltung (CRUD), inkl. `bildUrl` (`/bilder/…` oder `https://…`) |
 | POST | `/api/artikel/{id}/werkstattchecks` | Werkstattcheck erfassen |
 | POST | `/api/reservationen` | reservieren (409 bei Doppelbuchung) |
 | GET | `/api/reservationen/{id}` | Reservation anzeigen |

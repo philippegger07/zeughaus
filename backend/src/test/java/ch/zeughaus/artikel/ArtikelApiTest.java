@@ -70,6 +70,34 @@ class ArtikelApiTest {
     }
 
     @Test
+    @DisplayName("Bild-URL wird gespeichert, geändert und bei leerer Eingabe entfernt")
+    void bildUrl() throws Exception {
+        String antwort = mockMvc.perform(post("/api/artikel").contentType(MediaType.APPLICATION_JSON)
+                        .content(artikelJson("Kinderski", "140 cm", 1, "/bilder/kinderski.jpg")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.bildUrl").value("/bilder/kinderski.jpg"))
+                .andReturn().getResponse().getContentAsString();
+        long id = objectMapper.readTree(antwort).get("id").asLong();
+
+        mockMvc.perform(put("/api/artikel/{id}", id).contentType(MediaType.APPLICATION_JSON)
+                        .content(artikelJson("Kinderski", "140 cm", 1, "https://images.example.com/ski.jpg")))
+                .andExpect(jsonPath("$.bildUrl").value("https://images.example.com/ski.jpg"));
+
+        mockMvc.perform(put("/api/artikel/{id}", id).contentType(MediaType.APPLICATION_JSON)
+                        .content(artikelJson("Kinderski", "140 cm", 1, "")))
+                .andExpect(jsonPath("$.bildUrl").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("Unsichere Bild-Adressen werden abgelehnt")
+    void unsichereBildUrl() throws Exception {
+        mockMvc.perform(post("/api/artikel").contentType(MediaType.APPLICATION_JSON)
+                        .content(artikelJson("Kinderski", "140 cm", 1, "javascript:alert(1)")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.felder.bildUrl").exists());
+    }
+
+    @Test
     @DisplayName("Liste nach Kategorie gefiltert")
     void listeNachKategorie() throws Exception {
         testdaten.artikel(kategorie, "100 cm", 2);
@@ -87,6 +115,9 @@ class ArtikelApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(5))))
                 .andExpect(jsonPath("$[0].name").value("Saisonabo Kinderski"));
+
+        mockMvc.perform(get("/api/artikel"))
+                .andExpect(jsonPath("$[0].bildUrl").value("/bilder/kinderski.jpg"));
     }
 
     @Test
@@ -133,8 +164,12 @@ class ArtikelApiTest {
     }
 
     private String artikelJson(String name, String groesse, int anzahl) {
+        return artikelJson(name, groesse, anzahl, "");
+    }
+
+    private String artikelJson(String name, String groesse, int anzahl, String bildUrl) {
         return """
-                {"kategorieId": %d, "name": "%s", "groesse": "%s", "anzahl": %d}
-                """.formatted(kategorie.getId(), name, groesse, anzahl);
+                {"kategorieId": %d, "name": "%s", "groesse": "%s", "anzahl": %d, "bildUrl": "%s"}
+                """.formatted(kategorie.getId(), name, groesse, anzahl, bildUrl);
     }
 }

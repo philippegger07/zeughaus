@@ -20,6 +20,7 @@ export interface Artikel {
   groesse: string;
   anzahl: number;
   verfuegbar: number;
+  bildUrl: string | null;
   letzterWerkstattcheck: Werkstattcheck | null;
 }
 
@@ -28,6 +29,7 @@ export interface ArtikelAnfrage {
   name: string;
   groesse: string;
   anzahl: number;
+  bildUrl: string;
 }
 
 export type Abholfenster = 'DONNERSTAG_16_20' | 'FREITAG_12_20';

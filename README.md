@@ -79,3 +79,16 @@ Alle Tests laufen bei jedem Push automatisch in GitHub Actions (`.github/workflo
 - **Bestand berechnen statt speichern** macht Storno und Grössenwechsel einfach, weil es nur eine Quelle der Wahrheit gibt.
 - **Grenzen des PoC:** Bezahlung, Login und Depot-Logistik fehlen bewusst. Getestet wurde lokal mit H2 im PostgreSQL-Modus. Auf echter PostgreSQL-Datenbank läuft der PoC erst nach dem Deployment.
 - **Nächste Schritte:** Deployment auf Vercel und Render, Nutzertest in der Klasse, danach das Saisonabo pro Kind (FA6).
+
+## Bildnachweise
+
+Die Produktfotos stammen von [Unsplash](https://unsplash.com) und stehen unter der [Unsplash-Lizenz](https://unsplash.com/license) (kostenlose Nutzung, auch kommerziell). Sie liegen in `frontend/public/bilder/`.
+
+| Datei | Foto von |
+|---|---|
+| `kinderski.jpg` | [Greg Rosenke](https://unsplash.com/photos/Kvv2nNYmE6E) |
+| `kinderskischuhe.jpg` | [Declan Sun](https://unsplash.com/photos/fZM7Mr9km7g) |
+| `schneeschuhe.jpg` | [Greg Rosenke](https://unsplash.com/photos/UkIinksPvT0) |
+| `eisklettern.jpg` | [Chaewool Kim](https://unsplash.com/photos/eFmXUF5HBX8) |
+| `kite.jpg` | [Rafael Hoyos Weht](https://unsplash.com/photos/BGqfOqMVCyk) |
+| `tauchen.jpg` | [NIR HIMI](https://unsplash.com/photos/iBp-lc8NzIQ) |

@@ -13,7 +13,7 @@ const kategorie: Kategorie = {
   preisEinheit: 'pro Monat',
 };
 
-function artikel(verfuegbar: number): Artikel {
+function artikel(verfuegbar: number, bildUrl: string | null = '/bilder/kinderski.jpg'): Artikel {
   return {
     id: 3,
     kategorieId: 1,
@@ -22,6 +22,7 @@ function artikel(verfuegbar: number): Artikel {
     groesse: '120 cm',
     anzahl: 5,
     verfuegbar,
+    bildUrl,
     letzterWerkstattcheck: { datum: '2026-11-28', pruefer: 'Sandra K.', bemerkung: null },
   };
 }
@@ -59,6 +60,18 @@ describe('ArtikelKarte', () => {
 
     expect(screen.getByText('Ausgebucht')).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('zeigt das Artikelfoto', () => {
+    zeige(artikel(2));
+
+    expect(screen.getByRole('img', { name: 'Kinderski' })).toHaveAttribute('src', '/bilder/kinderski.jpg');
+  });
+
+  it('zeigt einen Platzhalter, wenn kein Foto hinterlegt ist', () => {
+    zeige(artikel(2, null));
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
   it('zeigt das Datum des letzten Werkstattchecks', () => {
